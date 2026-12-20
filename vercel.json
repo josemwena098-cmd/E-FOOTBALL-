@@ -1,0 +1,2 @@
+{ "rewrites": [ { "source": "/control-panel-josvexa", "destination": "/admin.html" } ],
+  "headers": [ { "source": "/control-panel-josvexa", "headers": [ { "key": "X-Robots-Tag", "value": "noindex" } ] } ] }
