@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "movies": {
+      ".read": "(auth != null && auth.token.email === 'josvexatechnology@gmail.com') || (query.orderByChild === 'published' && query.equalTo === true)",
+      ".indexOn": ["published", "createdAt", "category"],
+      "$id": {
+        ".read": "data.child('published').val() === true || (auth != null && auth.token.email === 'josvexatechnology@gmail.com')",
+        ".write": "auth != null && auth.token.email === 'josvexatechnology@gmail.com'",
+        ".validate": "newData.hasChildren(['id','title','category','releaseYear','posterUrl','driveUrl','published','downloadEnabled','createdAt'])",
+        "id": { ".validate": "newData.val() === $id" },
+        "title": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 150" },
+        "description": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+        "category": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "releaseYear": { ".validate": "newData.isNumber()" },
+        "posterUrl": { ".validate": "newData.isString() && newData.val().beginsWith('https://')" },
+        "bannerUrl": { ".validate": "newData.isString()" },
+        "driveUrl": { ".validate": "newData.isString() && newData.val().beginsWith('https://')" },
+        "published": { ".validate": "newData.isBoolean()" },
+        "downloadEnabled": { ".validate": "newData.isBoolean()" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+    "categories": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'josvexatechnology@gmail.com'",
+      "$id": { ".validate": "newData.isString() && newData.val().length <= 40" }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "favorites": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "watchHistory": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    }
+  }
+}

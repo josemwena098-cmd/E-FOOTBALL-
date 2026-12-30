@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOSVEXA MOVIES Admin</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="toast" role="status" hidden></p>
+
+<form id="loginForm" class="card login">
+  <h1 class="logo">JOSVEXA <span>MOVIES</span></h1>
+  <label>Email<input type="email" id="email" required autocomplete="username"></label>
+  <label>Password<input type="password" id="password" required autocomplete="current-password"></label>
+  <button class="primary">Ingia</button>
+  <p id="loginMsg"></p>
+</form>
+
+<main id="app" hidden>
+  <header>
+    <h1 class="logo">JOSVEXA <span>MOVIES</span></h1>
+    <button id="logout">Toka</button>
+  </header>
+
+  <section class="stats">
+    <div><b id="total">0</b>Movie zote</div>
+    <div><b id="pub">0</b>Published</div>
+    <div><b id="unpub">0</b>Unpublished</div>
+  </section>
+
+  <form id="movieForm" class="card">
+    <h2 id="formTitle">Ongeza movie</h2>
+    <label>Jina<input id="title" required maxlength="150"></label>
+    <label>Maelezo<textarea id="description" rows="3" maxlength="2000"></textarea></label>
+    <label>Category<select id="category" required></select></label>
+    <label>Mwaka<input type="number" id="releaseYear" min="1888" max="2100" required></label>
+    <label>Poster URL<input type="url" id="posterUrl" required></label>
+    <label>Banner URL<input type="url" id="bannerUrl"></label>
+    <label>Video URL (Google Drive au https)<input type="url" id="driveUrl" required></label>
+    <label class="check"><input type="checkbox" id="published">Publish</label>
+    <label class="check"><input type="checkbox" id="downloadEnabled">Ruhusu download</label>
+    <button class="primary" id="saveBtn">Hifadhi movie</button>
+    <button type="button" id="cancel" hidden>Ghairi</button>
+  </form>
+
+  <form id="catForm" class="card">
+    <h2>Categories</h2>
+    <div class="row"><input id="catName" placeholder="Category mpya" required maxlength="40"><button>Ongeza</button></div>
+    <div id="cats" class="chips"></div>
+  </form>
+
+  <input type="search" id="search" placeholder="Tafuta movie...">
+  <div id="list">Inapakia...</div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
