@@ -36,8 +36,16 @@
     <label>Category<select id="category" required></select></label>
     <label>Mwaka<input type="number" id="releaseYear" min="1888" max="2100" required></label>
     <label>Poster URL<input type="url" id="posterUrl" required></label>
+    <img id="posterPreview" class="preview" alt="Preview ya poster" hidden>
     <label>Banner URL<input type="url" id="bannerUrl"></label>
+    <img id="bannerPreview" class="preview wide" alt="Preview ya banner" hidden>
     <label>Video URL (Google Drive au https)<input type="url" id="driveUrl" required></label>
+    <button type="button" id="testVideo">Jaribu video</button>
+    <p id="videoMsg"></p>
+    <div id="player"></div>
+    <label class="check"><input type="checkbox" id="featured">Featured (banner kubwa)</label>
+    <label class="check"><input type="checkbox" id="trending">Trending</label>
+    <label class="check"><input type="checkbox" id="popular">Popular</label>
     <label class="check"><input type="checkbox" id="published">Publish</label>
     <label class="check"><input type="checkbox" id="downloadEnabled">Ruhusu download</label>
     <button class="primary" id="saveBtn">Hifadhi movie</button>
@@ -51,6 +59,8 @@
   </form>
 
   <input type="search" id="search" placeholder="Tafuta movie...">
+  <div class="row"><select id="catFilter" aria-label="Chuja kwa category"></select>
+  <select id="statusFilter" aria-label="Chuja kwa hali"><option value="">Zote</option><option value="yes">Published</option><option value="no">Unpublished</option></select></div>
   <div id="list">Inapakia...</div>
 </main>
 <script type="module" src="app.js"></script>

@@ -20,6 +20,9 @@
         "published": { ".validate": "newData.isBoolean()" },
         "downloadEnabled": { ".validate": "newData.isBoolean()" },
         "createdAt": { ".validate": "newData.isNumber()" },
+        "featured": { ".validate": "newData.isBoolean()" },
+        "trending": { ".validate": "newData.isBoolean()" },
+        "popular": { ".validate": "newData.isBoolean()" },
         "$other": { ".validate": false }
       }
     },

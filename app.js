@@ -63,11 +63,59 @@ onAuthStateChanged(auth, async user => {
         run(() => update(ref(db, "categories"), Object.fromEntries(DEFAULT_CATS.map(n => [n.toLowerCase(), n]))));
       }
       renderCats();
+      renderMovies();
     }, fail)
   ];
 });
 
+const FLAGS = ["featured", "trending", "popular", "published", "downloadEnabled"];
+
+function showImages() {
+  for (const [input, img] of [["posterUrl", "posterPreview"], ["bannerUrl", "bannerPreview"]]) {
+    const url = $(input).value.trim();
+    $(img).hidden = !url.startsWith("https://");
+    if (!$(img).hidden && $(img).getAttribute("src") !== url) {
+      $(img).onerror = () => { $(img).hidden = true; toast("Picha haifunguki. Angalia link."); };
+      $(img).src = url;
+    }
+  }
+}
+$("posterUrl").onchange = $("bannerUrl").onchange = showImages;
+
+function clearPlayer() { $("player").replaceChildren(); $("videoMsg").textContent = ""; }
+$("driveUrl").oninput = clearPlayer;
+$("testVideo").onclick = () => {
+  clearPlayer();
+  const url = $("driveUrl").value.trim();
+  if (!url.startsWith("https://")) return toast("Bandika link ya https kwanza");
+  const drive = url.includes("drive.google.com") && url.match(/(?:\/file\/d\/|[?&]id=)([\w-]+)/);
+  const node = el(drive ? "iframe" : "video");
+  if (drive) {
+    node.allowFullscreen = true;
+    $("videoMsg").textContent = "Bonyeza play. Hii ni preview ya Drive, haithibitishi kuwa app itaicheza.";
+  } else {
+    node.controls = true;
+    $("videoMsg").textContent = "Inapakia video...";
+    node.onloadedmetadata = () => $("videoMsg").textContent = "Video inafunguka.";
+    node.onerror = () => $("videoMsg").textContent = "Video haifunguki kwenye browser hii.";
+  }
+  node.src = drive ? `https://drive.google.com/file/d/${drive[1]}/preview` : url;
+  $("player").append(node);
+};
+
+// Featured ni movie moja tu
+const unfeatureOthers = id => Object.fromEntries(
+  Object.entries(movies).filter(([k, m]) => k !== id && m.featured).map(([k]) => [k + "/featured", false]));
+const toggleFlag = (id, key) => run(() => update(ref(db, "movies"), {
+  ...(key === "featured" && !movies[id].featured ? unfeatureOthers(id) : {}),
+  [id + "/" + key]: !movies[id][key]
+}), "Imebadilishwa");
+$("catFilter").onchange = $("statusFilter").onchange = () => renderMovies();
+
 function renderCats() {
+  const chosen = $("catFilter").value;
+  $("catFilter").replaceChildren(new Option("Category zote", ""), ...Object.values(cats).map(n => new Option(n, n)));
+  $("catFilter").value = Object.values(cats).includes(chosen) ? chosen : "";
   const selected = $("category").value;
   $("category").replaceChildren(...Object.values(cats).map(n => new Option(n, n)));
   if (selected) $("category").value = selected;
@@ -94,6 +142,8 @@ function renderMovies() {
   const q = $("search").value.toLowerCase();
   const found = all
     .filter(([, m]) => `${m.title} ${m.category} ${m.releaseYear}`.toLowerCase().includes(q))
+    .filter(([, m]) => !$("catFilter").value || m.category === $("catFilter").value)
+    .filter(([, m]) => !$("statusFilter").value || !!m.published === ($("statusFilter").value === "yes"))
     .sort((a, b) => b[1].createdAt - a[1].createdAt);
   $("list").replaceChildren(...found.map(([id, m]) => card(id, m)));
   if (!found.length) $("list").textContent = all.length ? "Hakuna movie inayolingana." : "Bado hakuna movie. Ongeza ya kwanza.";
@@ -106,9 +156,12 @@ function card(id, m) {
   actions.className = "actions";
   img.src = m.posterUrl;
   img.alt = m.title;
-  const toggle = key => run(() => update(ref(db, "movies/" + id), { [key]: !m[key] }), "Imebadilishwa");
+  const toggle = key => toggleFlag(id, key);
   actions.append(
     el("button", "Edit", () => edit(id)),
+    el("button", m.featured ? "Ondoa Featured" : "Weka Featured", () => toggle("featured")),
+    el("button", m.trending ? "Ondoa Trending" : "Weka Trending", () => toggle("trending")),
+    el("button", m.popular ? "Ondoa Popular" : "Weka Popular", () => toggle("popular")),
     el("button", m.published ? "Unpublish" : "Publish", () => toggle("published")),
     el("button", m.downloadEnabled ? "Zima download" : "Washa download", () => toggle("downloadEnabled")),
     el("button", "Futa", () => {
@@ -130,8 +183,9 @@ function card(id, m) {
 function edit(id) {
   editId = id;
   FIELDS.forEach(f => $(f).value = movies[id][f] ?? "");
-  $("published").checked = movies[id].published;
-  $("downloadEnabled").checked = movies[id].downloadEnabled;
+  FLAGS.forEach(f => $(f).checked = !!movies[id][f]);
+  clearPlayer();
+  showImages();
   $("formTitle").textContent = "Hariri movie";
   $("cancel").hidden = false;
   $("movieForm").scrollIntoView({ behavior: "smooth" });
@@ -139,6 +193,8 @@ function edit(id) {
 function resetForm() {
   editId = null;
   $("movieForm").reset();
+  clearPlayer();
+  showImages();
   $("formTitle").textContent = "Ongeza movie";
   $("cancel").hidden = true;
 }
@@ -148,8 +204,7 @@ $("movieForm").onsubmit = async e => {
   e.preventDefault();
   const data = Object.fromEntries(FIELDS.map(f => [f, $(f).value.trim()]));
   data.releaseYear = Number(data.releaseYear);
-  data.published = $("published").checked;
-  data.downloadEnabled = $("downloadEnabled").checked;
+  FLAGS.forEach(f => data[f] = $(f).checked);
   if (!data.title) return toast("Andika jina la movie");
   if (![data.posterUrl, data.driveUrl, data.bannerUrl].every(u => !u || u.startsWith("https://")))
     return toast("Link zote zianze na https://");
@@ -159,6 +214,6 @@ $("movieForm").onsubmit = async e => {
   data.id = id;
   data.createdAt = editId ? movies[id].createdAt : serverTimestamp();
   $("saveBtn").disabled = true;
-  if (await run(() => set(ref(db, "movies/" + id), data), "Movie imehifadhiwa")) resetForm();
+  if (await run(() => update(ref(db, "movies"), { ...(data.featured ? unfeatureOthers(id) : {}), [id]: data }), "Movie imehifadhiwa")) resetForm();
   $("saveBtn").disabled = false;
 };

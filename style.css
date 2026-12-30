@@ -23,3 +23,5 @@ button:disabled{opacity:.5}
 .movie h3{margin:0 0 4px}.movie p{margin:0 0 8px;color:var(--soft);font-size:.85rem}
 .actions button{font-size:.8rem;padding:7px 9px}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;padding:14px;border-radius:10px;background:#fff;color:#000;z-index:5}
+.preview{display:block;width:110px;border-radius:8px}.preview.wide{width:100%}
+#player iframe,#player video{width:100%;aspect-ratio:16/9;border:0;background:#000}
