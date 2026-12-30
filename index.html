@@ -35,7 +35,7 @@
     <label>Maelezo<textarea id="description" rows="3" maxlength="2000"></textarea></label>
     <label>Category<select id="category" required></select></label>
     <label>Mwaka<input type="number" id="releaseYear" min="1888" max="2100" required></label>
-    <label>Poster URL<input type="url" id="posterUrl" required></label>
+    <label>Poster URL<input type="url" id="posterUrl"></label>
     <img id="posterPreview" class="preview" alt="Preview ya poster" hidden>
     <label>Banner URL<input type="url" id="bannerUrl"></label>
     <img id="bannerPreview" class="preview wide" alt="Preview ya banner" hidden>
@@ -43,7 +43,8 @@
     <button type="button" id="testVideo">Jaribu video</button>
     <p id="videoMsg"></p>
     <div id="player"></div>
-    <label class="check"><input type="checkbox" id="featured">Featured (banner kubwa)</label>
+    <label class="check"><input type="checkbox" id="fresh">Mpya (banner kubwa na sehemu ya Mpya)</label>
+    <label class="check"><input type="checkbox" id="shorts">Short video (ukurasa wa Connection)</label>
     <label class="check"><input type="checkbox" id="trending">Trending</label>
     <label class="check"><input type="checkbox" id="popular">Popular</label>
     <label class="check"><input type="checkbox" id="published">Publish</label>
@@ -58,6 +59,7 @@
     <div id="cats" class="chips"></div>
   </form>
 
+  <div class="card"><h2>Waliojisajili (<span id="regCount">0</span>)</h2><div id="regs"></div></div>
   <input type="search" id="search" placeholder="Tafuta movie...">
   <div class="row"><select id="catFilter" aria-label="Chuja kwa category"></select>
   <select id="statusFilter" aria-label="Chuja kwa hali"><option value="">Zote</option><option value="yes">Published</option><option value="no">Unpublished</option></select></div>

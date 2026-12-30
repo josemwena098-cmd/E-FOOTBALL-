@@ -25,3 +25,28 @@ button:disabled{opacity:.5}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;padding:14px;border-radius:10px;background:#fff;color:#000;z-index:5}
 .preview{display:block;width:110px;border-radius:8px}.preview.wide{width:100%}
 #player iframe,#player video{width:100%;aspect-ratio:16/9;border:0;background:#000}
+
+/* ===== Animation na muonekano (nyongeza) ===== */
+body{background:radial-gradient(circle at top,#2a070a 0,var(--bg) 340px) fixed var(--bg)}
+.card,.movie,.stats div{background:rgba(28,28,30,.72);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(12px)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+@keyframes side{from{opacity:0;transform:translateX(110%)}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.login .logo{animation:pop .9s ease both;text-shadow:0 0 18px rgba(229,9,20,.5)}
+.login label,.login button{animation:rise .6s .35s ease both}
+#movieForm{animation:pop .45s ease both}
+.movie{animation:rise .4s ease both;transition:transform .2s,border-color .2s}
+.movie:hover{transform:translateY(-2px);border-color:var(--red)}
+.movie img,.preview{transition:transform .4s;animation:pop .5s ease both}
+.movie img:hover,.preview:hover{transform:scale(1.06)}
+button{transition:transform .15s,box-shadow .2s,background .2s}
+button:active{transform:scale(.94)}
+.primary:hover{box-shadow:0 0 18px rgba(229,9,20,.55)}
+#toast{left:auto;max-width:calc(100% - 32px);border-left:5px solid var(--red);animation:side .4s ease both}
+#loginMsg:not(:empty){animation:pulse 1.6s ease 3}
+button.loading::after{content:"";display:inline-block;width:14px;height:14px;margin-left:8px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;vertical-align:middle;animation:spin .7s linear infinite}
+#list.shimmer{height:240px;border-radius:12px;color:transparent;background:linear-gradient(90deg,#161616 25%,#2b2b2b 50%,#161616 75%) 0 0/200% 100%;animation:shimmer 1.2s linear infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
