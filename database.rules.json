@@ -25,6 +25,7 @@
         "popular": { ".validate": "newData.isBoolean()" },
         "fresh": { ".validate": "newData.isBoolean()" },
         "shorts": { ".validate": "newData.isBoolean()" },
+        "parts": { "$i": { ".validate": "newData.isString() && newData.val().beginsWith('https://')" } },
         "$other": { ".validate": false }
       }
     },
@@ -38,6 +39,10 @@
         "createdAt": { ".validate": "newData.val() === now" },
         "$other": { ".validate": false }
       }
+    },
+    "appUpdate": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'josvexatechnology@gmail.com'"
     },
     "categories": {
       ".read": true,

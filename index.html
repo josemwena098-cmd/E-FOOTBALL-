@@ -40,6 +40,7 @@
     <label>Banner URL<input type="url" id="bannerUrl"></label>
     <img id="bannerPreview" class="preview wide" alt="Preview ya banner" hidden>
     <label>Video URL (Google Drive au https)<input type="url" id="driveUrl" required></label>
+    <label>Vipande vingine (link moja kwa kila mstari: Kipande 2, 3...)<textarea id="parts" rows="4"></textarea></label>
     <button type="button" id="testVideo">Jaribu video</button>
     <p id="videoMsg"></p>
     <div id="player"></div>
@@ -51,6 +52,13 @@
     <label class="check"><input type="checkbox" id="downloadEnabled">Ruhusu download</label>
     <button class="primary" id="saveBtn">Hifadhi movie</button>
     <button type="button" id="cancel" hidden>Ghairi</button>
+  </form>
+
+  <form id="updateForm" class="card">
+    <h2>Update ya app</h2>
+    <label>Namba ya build (Codemagic)<input type="number" id="buildNo" min="1" required></label>
+    <label>Link ya APK<input type="url" id="apkUrl" required></label>
+    <button class="primary">Tuma update</button>
   </form>
 
   <form id="catForm" class="card">

@@ -195,7 +195,7 @@ function card(id, m) {
   );
   info.append(
     el("h3", m.title),
-    el("p", `${m.category}, ${m.releaseYear}. ${m.published ? "Published" : "Unpublished"}. Download ${m.downloadEnabled ? "imewashwa" : "imezimwa"}.`),
+    el("p", `${m.parts ? "Vipande " + (m.parts.length + 1) + ". " : ""}${m.category}, ${m.releaseYear}. ${m.published ? "Published" : "Unpublished"}. Download ${m.downloadEnabled ? "imewashwa" : "imezimwa"}.`),
     actions
   );
   box.append(img, info);
@@ -206,6 +206,7 @@ function edit(id) {
   editId = id;
   FIELDS.forEach(f => $(f).value = movies[id][f] ?? "");
   FLAGS.forEach(f => $(f).checked = !!movies[id][f]);
+  $("parts").value = (movies[id].parts || []).join("\n");
   clearPlayer();
   showImages();
   $("formTitle").textContent = "Hariri movie";
@@ -226,6 +227,9 @@ $("movieForm").onsubmit = async e => {
   e.preventDefault();
   const data = Object.fromEntries(FIELDS.map(f => [f, $(f).value.trim()]));
   data.releaseYear = Number(data.releaseYear);
+  data.parts = $("parts").value.split("\n").map(u => u.trim()).filter(Boolean);
+  const bad = data.parts.findIndex(u => !u.startsWith("https://") || u.includes("/folders/"));
+  if (bad >= 0) return toast(`Link ya Kipande ${bad + 2} si sahihi`);
   FLAGS.forEach(f => data[f] = $(f).checked);
   if (!data.title) return toast("Andika jina la movie");
   const driveId = data.driveUrl.match(/(?:\/file\/d\/|[?&]id=)([\w-]+)/);
@@ -252,3 +256,11 @@ new MutationObserver(() => {
 onAuthStateChanged(auth, () => loginButton.classList.remove("loading"));
 $("list").classList.add("shimmer");
 new MutationObserver(() => $("list").classList.remove("shimmer")).observe($("list"), { childList: true });
+
+// ===== Update ya app =====
+$("updateForm").onsubmit = async e => {
+  e.preventDefault();
+  const url = $("apkUrl").value.trim();
+  if (!url.startsWith("https://")) return toast("Link ianze na https://");
+  if (await run(() => set(ref(db, "appUpdate"), { versionCode: 100 + Number($("buildNo").value), url }), "Update imetumwa")) $("updateForm").reset();
+};
